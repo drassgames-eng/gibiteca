@@ -67,20 +67,32 @@ body:has(dialog[open]){overflow:hidden}
 <dialog id="sorter"></dialog>
 <dialog id="reader"><nav class="flex"><button id="back">← Estante</button><a id="external" target="_blank" rel="noopener noreferrer">Abrir no Drive ↗</a></nav><strong id="title"></strong><iframe id="frame" title="Leitura no Drive" allowfullscreen></iframe><section id="after" hidden aria-live="polite"></section><button id="finishNext">✓ Finalizar e abrir o próximo</button><nav class="flex controls"><button id="prev">← Anterior</button><button id="mark">✓ Marcar como lida</button><button id="next">Próxima →</button></nav></dialog>
 <script id="catalog" type="application/json">[]</script>
-<dialog id="importer" aria-label="Carregar biblioteca"><h2>Abra sua Gibiteca</h2><p>Escolha Acervo-Privado.json neste dispositivo. O catálogo fica salvo neste navegador. Os quadrinhos abrem no Google Drive.</p><input id="file" type="file" accept=".json,application/json"><p id="err"></p></dialog>
+<p id="opening" role="status">Carregando a estante…</p>
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-const imp=document.getElementById('importer'),input=document.getElementById('file'),err=document.getElementById('err');
 function validate(v){
  if(!Array.isArray(v?.data)||!v.data.length||!v.covers||typeof v.covers!=='object')throw Error();
  for(const [path,a] of v.data)if(typeof path!=='string'||!Array.isArray(a)||!a.length||a.some(([k,n,t])=>!/^[a-zA-Z0-9_-]{10,100}$/.test(k)||typeof n!=='string'||typeof t!=='string'))throw Error();
  for(const img of Object.values(v.covers))if(!/^data:image\/webp;base64,[A-Za-z0-9+\/=]+$/.test(img))throw Error();
  return v
 }
-let storeKey='gibiteca-catalogo-local-v1';
-input.onchange=async()=>{try{let f=input.files[0];if(!f||f.size>4000000)throw Error();let raw=await f.text(),v=validate(JSON.parse(raw));try{localStorage.setItem(storeKey,raw)}catch{}imp.close();start(v)}catch{err.textContent='Selecione o arquivo Acervo-Privado.json da Gibiteca.'}};
-imp.oncancel=e=>e.preventDefault();
-try{start(validate(JSON.parse(localStorage.getItem(storeKey))))}catch{imp.showModal()}
+async function initialize(){
+ const message=document.getElementById('opening');
+ let catalog;
+ try {
+  const response=await fetch('./catalogo.json',{cache:'no-cache'});
+  if(!response.ok)throw Error();
+  catalog=validate(await response.json());
+ }catch{
+  try{catalog=validate(JSON.parse(localStorage.getItem('gibiteca-catalogo-local-v1')))}catch{
+   message.textContent='Não foi possível carregar a estante. ';
+   const retry=document.createElement('button');retry.textContent='Tentar novamente';retry.onclick=()=>location.reload();message.append(retry);return;
+  }
+ }
+ message.hidden=true;
+ start(catalog)
+}
+initialize();
 function start(source){
 const $=id=>document.getElementById(id),data=source.data,norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
@@ -144,7 +156,7 @@ function suggestions(){
  for(let x of pref.queries.slice(0,6))row(p,x.text,'↗',()=>choose(x.text))}
  if(!folderMode){el(p,'h3','Escolha um título');let sel=el(p,'select');sel.style.maxWidth='100%';sel.style.width='100%';sel.setAttribute('aria-label','Personagem ou saga');el(sel,'option','Escolha um personagem ou saga').value='';
  for(let [t] of [...titles].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')))el(sel,'option',t).value=t;sel.onchange=()=>{if(sel.value)choose(sel.value)}}
- el(p,'h3','Pastas');drawTree(p,tree,'');row(p,'Remover catálogo deste navegador','',()=>{localStorage.removeItem(storeKey);location.reload()})
+ el(p,'h3','Pastas');drawTree(p,tree,'')
 }
 function explore(folders){folderMode=folders;$('heading').textContent=folders?'Pastas':'Pesquisar';$('q').value='';suggestions();$('drawer').showModal();$('drawer').scrollTop=0;if(!folders)$('q').focus()}
 $('go').innerHTML=$('find').innerHTML;$('find').onclick=()=>explore(false);
@@ -158,7 +170,7 @@ let box=el(parent,'span','','art'),fb=el(box,'span',b.label,'fallback'),im=el(bo
 let sources=[];
 if(embedded[b.id]){box.classList.toggle('seed',true);sources.push(embedded[b.id])}
 
-sources.push('https://drive.google.com/thumbnail?id='+b.id+'&sz=w320','https://lh3.googleusercontent.com/d/'+b.id+'=w400','https://drive.google.com/thumbnail?id='+b.id+'&sz=w400','https://drive.google.com/thumbnail?id='+b.id+'&sz=w220');
+sources.push('https://drive.google.com/thumbnail?id='+b.id+'&sz=w400','https://lh3.googleusercontent.com/d/'+b.id+'=w400','https://drive.google.com/thumbnail?id='+b.id+'&sz=w220');
 let attempt=0;
 function fetchCover(){im.src=sources[attempt++]}
 im.onerror=()=>{if(attempt<sources.length){fetchCover();return}im.remove();el(fb,'small','Abrir edição ↗')};
