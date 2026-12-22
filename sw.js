@@ -1,2 +1,3 @@
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await caches.delete('gibiteca-9eb98da5');await self.clients.claim()})()));
+self.addEventListener('fetch',event=>{if(event.request.mode==='navigate')event.respondWith(fetch(event.request).catch(()=>new Response('<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="background:#101015;color:white;font:18px system-ui;padding:8vw"><h1>Gibiteca</h1><p>Conecte-se à internet para abrir a estante.</p><a style="color:#ff5365" href="./">Tentar novamente</a>',{headers:{'Content-Type':'text/html; charset=utf-8'}})))})

@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><title>Gibiteca • Marvel</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="theme-color" content="#0d0d12"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gibiteca"><title>Gibiteca • Marvel</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:20px 16px 110px;max-width:1220px;background:#0b0b10;color:#f8f8fb;font:15px system-ui;--panel:#1a1a22;--muted:#b1b1bd;--red:#e62032;color-scheme:dark}
 button,select,input,a{font:inherit;color:inherit;background:var(--panel);border:0;border-radius:20px;padding:10px 14px;text-decoration:none;cursor:pointer}button:hover,a:hover{filter:brightness(1.25)}button:focus-visible{outline:2px solid #ff6473}button:disabled{opacity:.35}
@@ -75,8 +75,32 @@ body:has(dialog[open]){overflow:hidden}
 #extras{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px}#extras label{cursor:pointer;text-decoration:underline}
 #turns{font-variant-numeric:tabular-nums;font-size:14px}
 #reader button:disabled{opacity:.4}
+#installApp{background:#361820;color:#ff5365;width:42px;height:42px;flex:none;border:1px solid #70232f;border-radius:50%;padding:0}
+#installHelp{padding:22px}#installHelp h2{margin:0;font-size:20px}#installHelp p{font-size:15px;line-height:1.5;color:#ececf0}#installHelp small{display:block;margin-bottom:20px}#installHelp button{width:100%;font-weight:bold}
+@media(max-width:410px){header nav{gap:5px}#profile{padding:10px 6px}.logo{font-size:clamp(19px,6.4vw,26px)}header{gap:3px}}
+@media(max-width:335px){header nav{gap:2px}#installApp{width:36px;height:36px}#profile{max-width:78px}}
+@media(display-mode:standalone){#installApp{display:none}}
 </style>
-<header><button class="logo" onclick="home()">GIBI<span>TECA</span></button><nav><button class="icon" id="find" aria-label="Pesquisar"></button><select id="profile" aria-label="Perfil"><option>Carlos</option><option>Perfil 2</option></select></nav></header>
+<header><button class="logo" onclick="home()">GIBI<span>TECA</span></button><nav><button class="icon" id="find" aria-label="Pesquisar"></button><select id="profile" aria-label="Perfil"><option>Carlos</option><option>Perfil 2</option></select><button id="installApp" aria-label="Instalar Gibiteca" title="Instalar Gibiteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button></nav></header>
+<dialog id="installHelp" aria-labelledby="installTitle"><h2 id="installTitle">Instalar Gibiteca</h2><p id="installSteps"></p><small>O aplicativo abre pela tela inicial. As HQs continuam no Drive e precisam de internet.</small><form method="dialog"><button class="red">Entendi</button></form></dialog>
+<script>
+(()=>{
+ const button=document.getElementById('installApp'),help=document.getElementById('installHelp'),steps=document.getElementById('installSteps');
+ const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ let pending;
+ button.hidden=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();pending=event});
+ window.addEventListener('appinstalled',()=>{pending=null;button.hidden=true;help.close()});
+ button.onclick=async()=>{
+ if(pending){
+ const request=pending;pending=null;
+ try{await request.prompt();const result=await request.userChoice;if(result.outcome==='accepted')button.hidden=true;return}catch{}
+ }
+ steps.textContent=apple?'No Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. Se aparecer “Abrir como App da Web”, deixe ativado. Toque em Adicionar.':/Android/i.test(navigator.userAgent)?'Abra a Gibiteca no Chrome, toque no menu ⋮ e escolha “Adicionar à tela inicial” ou “Instalar aplicativo”. Confirme a instalação.':'No celular, abra a Gibiteca no Chrome ou Safari e toque nesta seta. No computador, procure a opção de instalar o aplicativo na barra de endereço ou no menu do navegador.';
+ help.showModal()
+ };
+})();
+</script>
 <p id="notice" hidden>Seu navegador bloqueou o armazenamento. O histórico só ficará disponível nesta sessão.</p>
 <dialog id="drawer" aria-label="Explorar acervo"><div class="top"><div class="flex"><h2 id="heading">Explorar</h2><button id="dismiss" aria-label="Fechar">✕</button></div>
 <form id="searchForm"><input type="search" id="q" aria-label="Pesquisar todo o acervo" placeholder="Personagem, saga ou edição" maxlength="90" autocomplete="off"><button class="red" id="go" aria-label="Pesquisar"></button></form></div><div id="choices"></div></dialog>
