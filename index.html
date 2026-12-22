@@ -80,6 +80,24 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:410px){header nav{gap:5px}#profile{padding:10px 6px}.logo{font-size:clamp(19px,6.4vw,26px)}header{gap:3px}}
 @media(max-width:335px){header nav{gap:2px}#installApp{width:36px;height:36px}#profile{max-width:78px}}
 @media(display-mode:standalone){#installApp{display:none}}
+#reader #paper{display:flex;align-items:stretch;justify-content:flex-start;overflow:auto;overscroll-behavior:contain;touch-action:auto;scrollbar-width:none;position:relative;min-width:0}
+#paper.side{flex-direction:row;scroll-snap-type:x mandatory;overflow-y:hidden!important}
+#paper.down{flex-direction:column;overflow-x:hidden!important}
+#paper .leaf{position:relative;flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;color:#aaa}
+#paper.down .leaf{height:auto;aspect-ratio:var(--ratio, .65);max-width:950px;align-self:center;margin-bottom:4px}
+#paper canvas{position:absolute;inset:0;display:block;background:#101015}
+#reader #mode,#reader #full{padding:9px 8px;font-size:13px}
+#reader #mode{max-width:110px;background:#2b2b36}
+#reader.immersive{padding:0;gap:0;background:#000}
+#reader.immersive>nav,#reader.immersive #extras{display:none}
+#reader #leaveFull{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));z-index:10;opacity:.55;padding:8px 11px;background:#111b}
+#reader:not(.immersive) #leaveFull{display:none}
+#reader #mark{order:10;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#reader #extras{font-size:12px;gap:7px}
+#reader .leaf button{z-index:1}
+#reader #number{font-size:13px}
+#reader #turns{justify-content:space-between}
+@media(max-width:480px){#reader #title{font-size:11px}#reader #back{padding:8px;font-size:12px}#reader>nav{gap:4px}}
 </style>
 <header><button class="logo" onclick="home()">GIBI<span>TECA</span></button><nav><button class="icon" id="find" aria-label="Pesquisar"></button><select id="profile" aria-label="Perfil"><option>Carlos</option><option>Perfil 2</option></select><button id="installApp" aria-label="Instalar Gibiteca" title="Instalar Gibiteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button></nav></header>
 <dialog id="installHelp" aria-labelledby="installTitle"><h2 id="installTitle">Instalar Gibiteca</h2><p id="installSteps"></p><small>O aplicativo abre pela tela inicial. As HQs continuam no Drive e precisam de internet.</small><form method="dialog"><button class="red">Entendi</button></form></dialog>
@@ -107,9 +125,9 @@ body:has(dialog[open]){overflow:hidden}
 <nav id="tabs"></nav><section id="hero"></section><main id="shelves"></main>
 <footer><nav id="bottom"></nav></footer>
 <dialog id="sorter"></dialog>
-<dialog id="configDrive"><form id="setupForm"><h3>Leitura lateral</h3><p>Use apenas uma chave restrita à API do Drive e ao domínio drassgames-eng.github.io. Ela fica salva neste navegador. Apague o campo e salve para remover.</p><input id="driveInput" type="password" autocomplete="off" placeholder="Chave da API do Drive" maxlength="100"><p id="keyInfo"></p><button type="button" id="cancelSetup">Cancelar</button> <button class="red">Salvar e testar</button></form></dialog><dialog id="reader"><nav class="flex"><button id="back">← Estante</button><strong id="title"></strong><button id="options" hidden>Opções</button></nav>
-<div id="splash"></div><div id="paper" hidden></div>
-<div id="extras" hidden><button id="setup">Configurar leitura lateral</button><label>Selecionar PDF desta HQ<input id="localPdf" type="file" accept="application/pdf" hidden></label><button id="endCheck">Cheguei ao fim</button><a id="archive" target="_blank" rel="noopener noreferrer" hidden>Abrir arquivo compactado ↗</a></div>
+<dialog id="configDrive"><form id="setupForm"><h3>Leitura lateral</h3><p>Use apenas uma chave restrita à API do Drive e ao domínio drassgames-eng.github.io. Ela fica salva neste navegador. Apague o campo e salve para remover.</p><input id="driveInput" type="password" autocomplete="off" placeholder="Chave da API do Drive" maxlength="100"><p id="keyInfo"></p><button type="button" id="cancelSetup">Cancelar</button> <button class="red">Salvar e testar</button></form></dialog><dialog id="reader"><nav class="flex"><button id="back">← Estante</button><strong id="title"></strong><select hidden id="mode" aria-label="Modo de leitura"><option value="side">↔ Lateral</option><option value="down">↕ Vertical</option></select><button id="full" hidden>Tela cheia</button></nav><button id="leaveFull" aria-label="Sair da tela cheia">⤢ Sair</button>
+<div id="splash"></div><details id="privateSetup" hidden><summary>Leitura lateral neste aparelho</summary><p>Abra um PDF do aparelho ou configure o acesso direto ao Drive uma vez neste navegador. Sem isso, o Drive abre em rolagem vertical.</p><button id="setup">Configurar Drive</button> <label for="localPdf" style="cursor:pointer;text-decoration:underline">Abrir PDF</label></details><div id="paper" hidden></div>
+<div id="extras" hidden><label>PDF do aparelho<input id="localPdf" type="file" accept="application/pdf" hidden></label><button id="endCheck">Cheguei ao fim</button><a id="archive" target="_blank" rel="noopener noreferrer" hidden>Abrir arquivo compactado ↗</a></div>
 <iframe hidden id="frame" title="Páginas da HQ" sandbox="allow-scripts allow-same-origin allow-forms" allowfullscreen></iframe><section id="after" hidden aria-live="polite"></section><button id="finishNext">▶ Iniciar leitura</button><button id="mark" hidden>✓ Marcar como lida</button>
 <nav class="flex controls" id="issues"><button id="prev">← HQ anterior</button><button id="next">Próxima HQ →</button></nav>
 <nav class="flex" id="turns" hidden><button id="left">← Anterior</button><span id="number"></span><button id="right">Próxima →</button></nav></dialog>
@@ -273,14 +291,14 @@ $('setupForm').onsubmit=async e=>{
 };
 let pdf,task,position=0,epoch=0,busy=false,touch,abort;
 function showOnly(...ids){
- for(let id of ['splash','paper','options','extras','frame','after','finishNext','mark','issues','turns'])$(id).hidden=!ids.includes(id)
+ for(let id of ['splash','privateSetup','paper','full','mode','extras','frame','after','finishNext','mark','issues','turns'])$(id).hidden=!ids.includes(id)
 }
 function stopReader(){
- epoch++;abort?.abort();task?.destroy().catch(()=>{});task=pdf=null;busy=false;position=0;
+ epoch++;pdf=null;cleanPages();full(false);abort?.abort();task?.destroy().catch(()=>{});task=pdf=null;busy=false;position=0;
  $('frame').src='about:blank';$('paper').replaceChildren();$('after').replaceChildren()
 }
 function openBook(b){
- stopReader();cur=b;showOnly('splash','finishNext','issues');
+ stopReader();cur=b;showOnly('splash','finishNext','issues');$('privateSetup').open=false;$('privateSetup').hidden=b.t!=='pdf';
  $('splash').replaceChildren();art($('splash'),b,false,true);
  $('title').textContent=b.label+' • '+b.name;
  $('finishNext').textContent=pref.done[b.id]?'▶ Reler HQ':pref.reading[b.id]?'▶ Continuar leitura':'▶ Iniciar leitura';
@@ -288,22 +306,22 @@ function openBook(b){
  if(!$('reader').open)$('reader').showModal()
 }
 function drivePreview(){
- stopReader();showOnly('frame','options');
+ stopReader();showOnly('frame','extras','full');
  let u='https://drive.google.com/file/d/'+cur.id;
  $('archive').hidden=cur.t==='pdf';$('archive').href=u+'/view';
  $('frame').src=u+'/preview'
 }
-$('options').onclick=()=>{$('extras').hidden=!$('extras').hidden;$('mark').hidden=true};
+
 $('endCheck').onclick=()=>{$('extras').hidden=true;showEnd()};
 function showEnd(){
- $('mark').hidden=false;$('mark').textContent=pref.done[cur.id]?'✓ Lida · Desfazer':'✓ Marcar como lida'
+ $('mark').hidden=false;$('mark').textContent=pref.done[cur.id]?'✓ Lida · Desfazer':'✓ Finalizar leitura'
 }
 async function begin(file){
  stopReader();let token=epoch;
  if(!pref.done[cur.id])pref.reading[cur.id]=Date.now();save();
  let apiKey='';try{apiKey=localStorage.getItem('gibi-drive-key')||''}catch{}
  if(!file&&(!apiKey||cur.t!=='pdf'))return drivePreview();
- showOnly('paper');$('paper').textContent='Carregando HQ…';
+ showOnly('paper');$('paper').className='';$('paper').textContent='Carregando HQ…';
  try{
  abort=new AbortController();
  const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
@@ -319,37 +337,91 @@ async function begin(file){
  if(token!==epoch)return;
  task=lib.getDocument({data,isEvalSupported:false});const doc=await task.promise;
  if(token!==epoch)return;
- pdf=doc;showOnly('paper','turns');
- await turn(pref.done[cur.id]?1:Math.min(doc.numPages,pref.pages?.[cur.id]||1))
+ pdf=doc;mountPages(pref.done[cur.id]?1:Math.min(doc.numPages,pref.pages?.[cur.id]||1))
  }catch{if(token===epoch)drivePreview()}
 }
-async function turn(n){
- if(!pdf||busy||n<1||n>pdf.numPages||$('paper').hidden)return;
- busy=true;let token=epoch;$('mark').hidden=true;
+const paper=$('paper'),reader=$('reader');
+let leaves=[],jobs=new Map(),frameTick=0;
+function full(on){
+ reader.classList.toggle('immersive',on);
+ if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
+ if(!on&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
+ if(pdf)alignPage()
+}
+$('full').onclick=()=>full(true);
+$('leaveFull').onclick=()=>full(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)reader.classList.remove('immersive');if(pdf)alignPage()});
+function alignPage(){
+ if(!pdf||paper.hidden)return;
+ let target=leaves[position-1];if(!target)return;
+ paper.scrollTo({left:target.offsetLeft*(paper.className==='side'),top:target.offsetTop*(paper.className==='down'),behavior:'instant'});
+ refresh()
+}
+function changeMode(){
+ pref.layout=$('mode').value;save();paper.className=pref.layout;alignPage()
+}
+$('mode').onchange=changeMode;
+function mountPages(n){
+ position=n;paper.replaceChildren();$('mode').value=paper.className=pref.layout==='down'?'down':'side';
+ leaves=Array.from({length:pdf.numPages},(_,i)=>{
+ let node=el(paper,'div','Página '+(i+1),'leaf');node.setAttribute('aria-label','Página '+(i+1));return node
+ });
+ showOnly('paper','turns','mode','full');alignPage()
+}
+async function paint(n){
+ const node=leaves[n-1];if(!node||jobs.has(n))return;
+ const job={};jobs.set(n,job);
  try{
- let page=await pdf.getPage(n);if(token!==epoch)return;
- let canvas=document.createElement('canvas'),base=page.getViewport({scale:1});
+ let page=await pdf.getPage(n);if(jobs.get(n)!==job)return;
+ let base=page.getViewport({scale:1}),canvas=document.createElement('canvas');
  let viewport=page.getViewport({scale:Math.min(3000/Math.max(base.width,base.height),1800/base.width)});
  canvas.width=viewport.width;canvas.height=viewport.height;
- await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
- if(token!==epoch)return;
- page.cleanup();$('paper').replaceChildren(canvas);
- if(position&&!matchMedia('(prefers-reduced-motion: reduce)').matches)canvas.animate([{transform:'translateX('+(n>position?100:-100)+'%)'},{transform:'translateX(0)'}],{duration:190,easing:'ease-out'});
- position=n;$('number').textContent=n+' / '+pdf.numPages;
- $('left').disabled=n===1;$('right').disabled=n===pdf.numPages;
- if(n===pdf.numPages)showEnd();
- (pref.pages??={})[cur.id]=n;save()
- }catch{if(token===epoch)drivePreview()}finally{if(token===epoch)busy=false}
+ job.render=page.render({canvasContext:canvas.getContext('2d'),viewport});
+ await job.render.promise;if(jobs.get(n)!==job)return;
+ node.style.setProperty('--ratio',base.width+'/'+base.height);
+ node.replaceChildren(canvas);page.cleanup();refresh()
+ }catch{
+ if(jobs.get(n)!==job)return;
+ node.replaceChildren();el(node,'button','Recarregar página '+n,'',()=>{jobs.delete(n);paint(n)})
+ }
+}
+function cleanPages(){
+ for(let job of jobs.values())job.render?.cancel();jobs.clear();leaves=[]
+}
+function refresh(){
+ if(!pdf||paper.hidden||!leaves.length||!paper.clientWidth)return;
+ const side=paper.className==='side',last=leaves[leaves.length-1];
+ let n=side?Math.round(paper.scrollLeft/Math.max(1,paper.clientWidth))+1:leaves.findIndex(l=>l.offsetTop+l.offsetHeight>paper.scrollTop+paper.clientHeight*.45)+1;
+ const bottom=paper.scrollTop+paper.clientHeight>=paper.scrollHeight-3;
+ if(!side&&(bottom||last.offsetTop<=paper.scrollTop+2))n=leaves.length;
+ position=Math.max(1,Math.min(n||leaves.length,leaves.length));
+ $('number').textContent=position+' / '+leaves.length;$('left').disabled=position===1;$('right').disabled=position===leaves.length;
+ if(!pref.done[cur.id]&&pref.pages?.[cur.id]!==position){(pref.pages??={})[cur.id]=position;save()}
+ for(let [p,j] of jobs)if(Math.abs(p-position)>2){jobs.delete(p);j.render?.cancel();leaves[p-1].textContent='Página '+p}
+ for(let p of [position,position+1,position-1,position+2])paint(p);
+ const end=position===leaves.length&&last.querySelector('canvas')&&(side?Math.abs(last.offsetLeft-paper.scrollLeft)<4:last.offsetTop<paper.scrollTop+paper.clientHeight);
+ if(end)showEnd();else $('mark').hidden=true
+}
+paper.onscroll=()=>{cancelAnimationFrame(frameTick);frameTick=requestAnimationFrame(refresh)};
+new ResizeObserver(()=>{if(pdf&&!paper.hidden){if(paper.className==='side')alignPage();else refresh()}}).observe(paper);
+function turn(n){
+ if(!pdf||paper.hidden||!leaves[n-1])return;
+ const dest=leaves[n-1],side=paper.className==='side';
+ paper.scrollTo({left:side?dest.offsetLeft:0,top:side?0:dest.offsetTop,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
 }
 $('left').onclick=()=>turn(position-1);$('right').onclick=()=>turn(position+1);
-$('reader').onkeydown=e=>{if(pdf&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(position+(e.key==='ArrowRight'?1:-1))}};
-$('paper').onpointerdown=e=>{touch=e.isPrimary?e:null};
-$('paper').onpointercancel=()=>touch=null;
-$('paper').onpointerup=e=>{
- let t=touch;touch=null;if(!t||t.pointerId!==e.pointerId||window.visualViewport?.scale>1)return;
+reader.onkeydown=e=>{if(pdf&&e.target!==$('mode')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(position+(e.key==='ArrowRight'?1:-1))}};
+paper.onpointerdown=e=>{touch=e.isPrimary?e:null};
+paper.onpointercancel=()=>touch=null;
+paper.onpointerup=e=>{
+ let t=touch;touch=null;if(!t||t.pointerId!==e.pointerId||window.visualViewport?.scale>1||e.target.closest('button'))return;
  let dx=e.clientX-t.clientX,dy=e.clientY-t.clientY;
- if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))turn(position+(dx<0?1:-1));
- else if(Math.hypot(dx,dy)<10)turn(position+(e.clientX>innerWidth/2?1:-1))
+ if(paper.className==='side'&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))turn(position+(dx<0?1:-1));
+ else if(Math.hypot(dx,dy)<10){
+ if(e.clientX<innerWidth*.3)turn(position-1);
+ else if(e.clientX>innerWidth*.7)turn(position+1);
+ else full(!reader.classList.contains('immersive'))
+ }
 };
 $('localPdf').onchange=e=>{let f=e.target.files[0];e.target.value='';if(f)begin(f)};
 $('finishNext').onclick=()=>begin();
@@ -357,9 +429,9 @@ $('mark').onclick=()=>{
  if($('mark').hidden||busy)return;
  let id=cur.id;
  if(pref.done[id]){delete pref.done[id];pref.reading[id]=Date.now();save();showEnd();return}
- pref.done[id]=Date.now();delete pref.reading[id];save();showOnly('after');completePanel(cur)
+ pref.done[id]=Date.now();delete pref.reading[id];delete pref.pages?.[id];save();stopReader();reset();topic='Todos';view=2;reader.close();window.scrollTo(0,0)
 };
-function returnPage(){if(pdf){showOnly('paper','turns');if(position===pdf.numPages)showEnd()}else showOnly('frame','options')}
+function returnPage(){openBook(cur)}
 $('back').onclick=()=>$('reader').close();$('reader').onclose=()=>{stopReader();render()};
 $('prev').onclick=()=>openBook(groups[cur.g][cur.i-1]);$('next').onclick=()=>openBook(groups[cur.g][cur.i+1]);
 
