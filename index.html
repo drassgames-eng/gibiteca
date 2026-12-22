@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="theme-color" content="#0d0d12"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gibiteca"><title>Gibiteca • Marvel</title>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><meta name="theme-color" content="#0d0d12"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gibiteca"><title>Gibiteca • Marvel</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:20px 16px 110px;max-width:1220px;background:#0b0b10;color:#f8f8fb;font:15px system-ui;--panel:#1a1a22;--muted:#b1b1bd;--red:#e62032;color-scheme:dark}
 button,select,input,a{font:inherit;color:inherit;background:var(--panel);border:0;border-radius:20px;padding:10px 14px;text-decoration:none;cursor:pointer}button:hover,a:hover{filter:brightness(1.25)}button:focus-visible{outline:2px solid #ff6473}button:disabled{opacity:.35}
@@ -86,6 +86,14 @@ body:has(dialog[open]){overflow:hidden}
 #reader.immersive nav,#reader.immersive #mark,#reader.immersive #archive{display:none}
 #reader.immersive #leaveFull{display:block;position:absolute;left:max(6px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));z-index:10;padding:8px 11px;background:#111b;color:white;border:1px solid #ffffff40;font-size:13px}
 #reader #mark{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#frame{transform-origin:0 0;touch-action:auto}
+#zoomSurface{position:absolute;inset:0;z-index:5;touch-action:none;user-select:none;cursor:grab;overscroll-behavior:none}
+#zoomBar{display:none}
+#reader.immersive #zoomBar{display:flex;align-items:center;position:absolute;z-index:11;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#111c;border:1px solid #ffffff36;border-radius:22px;overflow:hidden;font-size:12px;font-variant-numeric:tabular-nums}
+#reader #zoomBar button{background:transparent;color:white;min-height:38px;min-width:40px;padding:6px 10px;white-space:nowrap}
+#zoomBar:not(.active)>:not(#zoomBtn){display:none}
+#zoomBar.active #zoomBtn{border-left:1px solid #ffffff42;border-radius:0}
+#zoomValue{min-width:38px;text-align:center}
 </style>
 <header><button class="logo" onclick="home()">GIBI<span>TECA</span></button><nav><button class="icon" id="find" aria-label="Pesquisar"></button><select id="profile" aria-label="Perfil"><option>Carlos</option><option>Perfil 2</option></select><button id="installApp" aria-label="Instalar Gibiteca" title="Instalar Gibiteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button></nav></header>
 <dialog id="installHelp" aria-labelledby="installTitle"><h2 id="installTitle">Instalar Gibiteca</h2><p id="installSteps"></p><small>O aplicativo abre pela tela inicial. As HQs continuam no Drive e precisam de internet.</small><form method="dialog"><button class="red">Entendi</button></form></dialog>
@@ -117,6 +125,7 @@ body:has(dialog[open]){overflow:hidden}
 <button id="leaveFull" aria-label="Sair da tela cheia">⤢ Sair</button>
 <div id="splash"></div>
 <a id="archive" target="_blank" rel="noopener noreferrer" hidden>Abrir arquivo compactado ↗</a>
+<div id="zoomSurface" hidden></div><div id="zoomBar"><button id="zoomMinus" aria-label="Diminuir zoom">−</button><span id="zoomValue">100%</span><button id="zoomPlus" aria-label="Aumentar zoom">＋</button><button id="zoomBtn" aria-label="Ativar zoom">＋ Zoom</button></div>
 <iframe hidden id="frame" title="Páginas da HQ" sandbox="allow-scripts allow-same-origin allow-forms" allowfullscreen></iframe><section id="after" hidden aria-live="polite"></section><button id="finishNext">▶ Iniciar leitura</button><button id="mark" hidden>✓ Marcar como lida</button>
 <nav class="flex controls" id="issues"><button id="prev">← HQ anterior</button><button id="next">Próxima HQ →</button></nav>
 </dialog>
@@ -246,14 +255,64 @@ function nextHome(){
  rail(b.label,next,b.g);if(++count===3)break
  }}
 const reader=$('reader');
+const zoomFrame=$('frame'),surface=$('zoomSurface'),zoomBtn=$('zoomBtn');
+let factor=1,dx=0,dy=0,anchor=null;
+const fingers=new Map();
+function applyZoom(scale,x,y){
+ factor=Math.max(1,Math.min(4,scale));
+ dx=Math.max((1-factor)*zoomFrame.clientWidth,Math.min(0,x));
+ dy=Math.max((1-factor)*zoomFrame.clientHeight,Math.min(0,y));
+ zoomFrame.style.transform=factor===1?'':'translate('+dx+'px,'+dy+'px) scale('+factor+')';
+ zoomBtn.textContent=factor===1?'＋ Zoom':'↺ 1×';
+ zoomBtn.setAttribute('aria-label',factor===1?'Ativar zoom':'Voltar ao tamanho original');
+ $('zoomBar').classList.toggle('active',factor>1);
+ $('zoomValue').textContent=Math.round(factor*100)+'%';
+ $('zoomPlus').disabled=factor>=4;
+}
+function resetZoom(){
+ fingers.clear();anchor=null;applyZoom(1,0,0);surface.hidden=true
+}
+function centerZoom(value){
+ if(value<=1.025)return resetZoom();
+ let ratio=Math.min(4,value)/factor;
+ surface.hidden=false;
+ applyZoom(value,(dx-zoomFrame.clientWidth/2)*ratio+zoomFrame.clientWidth/2,(dy-zoomFrame.clientHeight/2)*ratio+zoomFrame.clientHeight/2)
+}
+zoomBtn.onclick=()=>centerZoom(factor>1?1:1.5);
+$('zoomMinus').onclick=()=>centerZoom(factor-.25);
+$('zoomPlus').onclick=()=>centerZoom(factor+.25);
+function gesture(){
+ let [a,b=a]=fingers.values();
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),factor,dx,dy}
+}
+function remember(e){
+ const r=surface.getBoundingClientRect();
+ fingers.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top})
+}
+surface.onpointerdown=e=>{
+ if(fingers.size>=2)return;
+ surface.setPointerCapture(e.pointerId);remember(e);anchor=gesture()
+};
+surface.onpointermove=e=>{
+ if(!fingers.has(e.pointerId))return;
+ remember(e);let now=gesture(),s=Math.max(1,Math.min(4,anchor.factor*now.d/anchor.d));
+ applyZoom(s,now.x+(anchor.dx-anchor.x)*s/anchor.factor,now.y+(anchor.dy-anchor.y)*s/anchor.factor)
+};
+surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{
+ if(!fingers.delete(e.pointerId))return;
+ if(!fingers.size&&factor<=1.035)resetZoom();
+ else anchor=fingers.size?gesture():null
+};
+window.addEventListener('resize',()=>{if(factor>1)applyZoom(factor,dx,dy)});
 function full(on){
+ resetZoom();
  reader.classList.toggle('immersive',on);
  if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
  if(!on&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})
 }
 $('full').onclick=()=>full(true);
 $('leaveFull').onclick=()=>full(false);
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)reader.classList.remove('immersive')});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){resetZoom();reader.classList.remove('immersive')}});
 function openBook(b){
  cur=b;
  $('frame').hidden=$('full').hidden=$('mark').hidden=$('archive').hidden=true;
