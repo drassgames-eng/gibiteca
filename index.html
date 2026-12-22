@@ -4,35 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Gibiteca</title>
-<meta name="theme-color" content="#0d0d12">
+<meta name="theme-color" content="#0b0b0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-  <script type="module" crossorigin src="./index-CMqKrsUt.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-CRqhKz3T.css">
+  <script type="module" crossorigin src="./index-AFKJ4x4u.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-B6lwccaD.css">
 </head>
 <body>
 <header>
   <h1>GIBI<span>TECA</span></h1>
-  <label class="add" for="file">＋ Adicionar</label>
+  <button id="themebtn" aria-label="Claro ou escuro" title="Claro ou escuro"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg></button>
+  <button class="warmbtn" aria-label="Modo leitura" title="Modo leitura"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button id="searchbtn" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  <label for="file" aria-label="Adicionar HQ" title="Adicionar HQ"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></label>
   <input id="file" type="file" multiple hidden>
+  <input id="search" type="search" placeholder="Buscar HQ" hidden>
 </header>
-<nav id="tabs">
-  <button data-tab="all" class="on">Todas</button>
-  <button data-tab="reading">Lendo</button>
-  <button data-tab="done">Lidas</button>
-  <button data-tab="order">Ordem</button>
-</nav>
+<div id="chips"></div>
 <main id="lib"></main>
+<nav id="tabs">
+  <button data-tab="all" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Início</button>
+  <button data-tab="reading"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg>Lendo</button>
+  <button data-tab="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Lidas</button>
+  <button data-tab="order"><svg viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 11h2l-2 3h2M3 17h2v4H3m0-2h2"/></svg>Ordem</button>
+</nav>
 
 <section id="reader" hidden>
   <div id="stage"><img id="page" alt="" draggable="false"></div>
   <div class="bar top">
     <button id="back" aria-label="Voltar">‹</button>
     <b id="rtitle"></b>
+    <button class="warmbtn" aria-label="Modo leitura"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button id="share" aria-label="Compartilhar">↗</button>
   </div>
   <div class="bar bottom">
@@ -42,6 +48,7 @@
   </div>
 </section>
 
+<div id="warm"></div>
 <dialog id="sheet"></dialog>
 <div id="busy" hidden><div><i></i><p id="busytext"></p></div></div>
 <div id="toast" hidden></div>
