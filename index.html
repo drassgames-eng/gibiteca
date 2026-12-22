@@ -57,7 +57,15 @@ body:has(dialog[open]){overflow:hidden}
 .art.seed img{object-fit:cover}.art.seed{aspect-ratio:200/190}
 #hero .art.seed{aspect-ratio:200/190}
 #hero .art.seed img{object-fit:contain}
-@media(max-width:650px){.rail .card{flex:0 0 calc((100% - 20px)/3)}.rail .card strong{font-size:12px}.rail .fallback{font-size:12px}}.rail .art{aspect-ratio:200/190}.rail .art img{object-fit:cover;object-position:top}</style>
+@media(max-width:650px){.rail .card{flex:0 0 calc((100% - 20px)/3)}.rail .card strong{font-size:12px}.rail .fallback{font-size:12px}}.rail .art{aspect-ratio:200/190}.rail .art img{object-fit:cover;object-position:top}#reader{height:100dvh;background:#101015;color:white;overflow:hidden;padding:6px 8px max(6px,env(safe-area-inset-bottom))}
+#frame{display:block;min-height:0;flex:1 1 0;background:#202024}
+#reader #title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;flex:1}
+#reader nav button{white-space:nowrap;padding:9px}
+#reader #hint{text-align:center;color:#ddd;font-size:12px}
+#archive[hidden],#reader:has(#frame[hidden]) #archive,#reader.focus .controls,#reader.focus #finishNext,#reader.focus #hint,#reader:has(#frame[hidden]) #hint,#reader:has(#frame[hidden]) #focusMode{display:none}
+#reader.focus{padding:0;gap:0}
+#reader.focus nav{padding:4px}
+</style>
 <header><button class="logo" onclick="home()">GIBI<span>TECA</span></button><nav><button class="icon" id="find" aria-label="Pesquisar"></button><select id="profile" aria-label="Perfil"><option>Carlos</option><option>Perfil 2</option></select></nav></header>
 <p id="notice" hidden>Seu navegador bloqueou o armazenamento. O histórico só ficará disponível nesta sessão.</p>
 <dialog id="drawer" aria-label="Explorar acervo"><div class="top"><div class="flex"><h2 id="heading">Explorar</h2><button id="dismiss" aria-label="Fechar">✕</button></div>
@@ -65,9 +73,10 @@ body:has(dialog[open]){overflow:hidden}
 <nav id="tabs"></nav><section id="hero"></section><main id="shelves"></main>
 <footer><nav id="bottom"></nav></footer>
 <dialog id="sorter"></dialog>
-<dialog id="reader"><nav class="flex"><button id="back">← Estante</button><a id="external" target="_blank" rel="noopener noreferrer">Abrir no Drive ↗</a></nav><strong id="title"></strong><iframe id="frame" title="Leitura no Drive" allowfullscreen></iframe><section id="after" hidden aria-live="polite"></section><button id="finishNext">✓ Finalizar e abrir o próximo</button><nav class="flex controls"><button id="prev">← Anterior</button><button id="mark">✓ Marcar como lida</button><button id="next">Próxima →</button></nav></dialog>
+<dialog id="reader"><nav class="flex"><button id="back">← Estante</button><strong id="title"></strong><button id="focusMode" aria-pressed="false">Ampliar</button></nav><div id="hint">Deslize para cima ou role sobre a HQ para virar a página</div><a id="archive" target="_blank" rel="noopener noreferrer" hidden>Abrir arquivo compactado no Drive ↗</a><iframe id="frame" title="Páginas da HQ" sandbox="allow-scripts allow-same-origin allow-forms" allowfullscreen></iframe><section id="after" hidden aria-live="polite"></section><button id="finishNext">✓ Finalizar e abrir a próxima HQ</button><nav class="flex controls"><button id="prev">← HQ anterior</button><button id="mark">✓ Marcar como lida</button><button id="next">Próxima HQ →</button></nav></dialog>
 <script id="catalog" type="application/json">[]</script>
 <p id="opening" role="status">Carregando a estante…</p>
+<script src="./capas.js"></script>
 <script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 function validate(v){
@@ -163,7 +172,7 @@ $('go').innerHTML=$('find').innerHTML;$('find').onclick=()=>explore(false);
 $('q').oninput=suggestions;$('searchForm').onsubmit=e=>{e.preventDefault();choose($('q').value)};
 $('dismiss').onclick=()=>$('drawer').close();$('drawer').onclick=e=>{if(e.target===$('drawer')&&e.clientX>$('drawer').getBoundingClientRect().right)$('drawer').close()};
 
-const embedded=source.covers;
+const embedded={...source.covers,...window.extraCovers};
 function art(parent,b,big=false,eager=false){
 let box=el(parent,'span','','art'),fb=el(box,'span',b.label,'fallback'),im=el(box,'img');im.alt='Capa de '+b.name;im.referrerPolicy='no-referrer';im.loading=big||eager?'eager':'lazy';im.decoding='async';
 
@@ -173,7 +182,7 @@ if(embedded[b.id]){box.classList.toggle('seed',true);sources.push(embedded[b.id]
 sources.push('https://drive.google.com/thumbnail?id='+b.id+'&sz=w400','https://lh3.googleusercontent.com/d/'+b.id+'=w400','https://drive.google.com/thumbnail?id='+b.id+'&sz=w220');
 let attempt=0;
 function fetchCover(){im.src=sources[attempt++]}
-im.onerror=()=>{if(attempt<sources.length){fetchCover();return}im.remove();el(fb,'small','Abrir edição ↗')};
+im.onerror=()=>{if(attempt<sources.length){fetchCover();return}im.remove();el(fb,'small','Ler edição')};
 im.onload=()=>{if(im.naturalWidth<65){im.onerror();return}if(big&&parent.isConnected){let bg=el(parent,'img','','blur');bg.alt='';bg.src=im.src}};fetchCover();
 if(b.t!=='pdf')fb.textContent=b.label+' • '+b.t.toUpperCase();if(!big)el(box,'span','#'+String(b.i+1).padStart(2,'0'),'badge');return box}
 function card(parent,b,eager=false){let btn=el(parent,'button','',pref.done[b.id]?'card finished':'card',()=>openBook(b));art(btn,b,false,eager);el(btn,'strong',b.name);el(btn,'small',b.label)}
@@ -210,9 +219,15 @@ function nextHome(){
  el($('shelves'),'div','Próximas da série · após '+b.name,'seqlabel');
  rail(b.label,next,b.g);if(++count===3)break
  }}
-function openBook(b){returnPage();cur=b;if(!pref.done[b.id])pref.reading[b.id]=Date.now();save();let a=groups[b.g],u='https://drive.google.com/file/d/'+b.id;
+function focusReader(on){
+ $('reader').classList.toggle('focus',on);
+ $('focusMode').textContent=on?'Controles':'Ampliar';
+ $('focusMode').setAttribute('aria-pressed',String(on))
+}
+$('focusMode').onclick=()=>focusReader(!$('reader').classList.contains('focus'));
+function openBook(b){focusReader(false);returnPage();cur=b;if(!pref.done[b.id])pref.reading[b.id]=Date.now();save();let a=groups[b.g],u='https://drive.google.com/file/d/'+b.id;
 $('title').textContent=b.label+' • '+b.name+' ('+(b.i+1)+'/'+a.length+')'+(b.t==='pdf'?'':' • Arquivo compactado. Pode exigir um leitor externo.');
-$('frame').src=u+'/preview';$('external').href=u+'/view';$('prev').disabled=!b.i;$('next').disabled=b.i+1>=a.length;syncMark();if(!$('reader').open)$('reader').showModal()}
+$('archive').hidden=b.t==='pdf';$('archive').href=u+'/view';$('hint').hidden=b.t!=='pdf';$('frame').src=u+'/preview';$('prev').disabled=!b.i;$('next').disabled=b.i+1>=a.length;syncMark();if(!$('reader').open)$('reader').showModal()}
 $('finishNext').onclick=()=>{let next=groups[cur.g][cur.i+1];if(!next)return;pref.done[cur.id]=Date.now();delete pref.reading[cur.id];save();openBook(next)};
 function syncMark(){$('finishNext').hidden=!!pref.done[cur.id]||!groups[cur.g][cur.i+1];let done=!!pref.done[cur.id];$('mark').textContent=done?'✓ Lida · Desfazer':'✓ Marcar como lida';$('mark').classList.toggle('done',done);$('mark').setAttribute('aria-pressed',String(done))}
 $('mark').onclick=()=>{let id=cur.id;if(pref.done[id]){delete pref.done[id];pref.reading[id]=Date.now()}else{pref.done[id]=Date.now();delete pref.reading[id]}save();syncMark();if(pref.done[id])completePanel(cur);else returnPage()};
