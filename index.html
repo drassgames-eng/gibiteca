@@ -1,56 +1,236 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Gibiteca</title>
-<meta name="theme-color" content="#0b0b0f">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
-  <script type="module" crossorigin src="./index-AFKJ4x4u.js"></script>
-  <link rel="stylesheet" crossorigin href="./index-B6lwccaD.css">
-</head>
-<body>
-<header>
-  <h1>GIBI<span>TECA</span></h1>
-  <button id="themebtn" aria-label="Claro ou escuro" title="Claro ou escuro"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/></svg></button>
-  <button class="warmbtn" aria-label="Modo leitura" title="Modo leitura"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
-  <button id="searchbtn" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-  <label for="file" aria-label="Adicionar HQ" title="Adicionar HQ"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></label>
-  <input id="file" type="file" multiple hidden>
-  <input id="search" type="search" placeholder="Buscar HQ" hidden>
-</header>
-<div id="chips"></div>
-<main id="lib"></main>
-<nav id="tabs">
-  <button data-tab="all" class="on"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Início</button>
-  <button data-tab="reading"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg>Lendo</button>
-  <button data-tab="done"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Lidas</button>
-  <button data-tab="order"><svg viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 11h2l-2 3h2M3 17h2v4H3m0-2h2"/></svg>Ordem</button>
-</nav>
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-180.png"><title>Gibiteca • Marvel</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px 16px 110px;max-width:1220px;background:#0b0b10;color:#f8f8fb;font:15px system-ui;--panel:#1a1a22;--muted:#b1b1bd;--red:#e62032;color-scheme:dark}
+button,select,input,a{font:inherit;color:inherit;background:var(--panel);border:0;border-radius:20px;padding:10px 14px;text-decoration:none;cursor:pointer}button:hover,a:hover{filter:brightness(1.25)}button:focus-visible{outline:2px solid #ff6473}button:disabled{opacity:.35}
+header,nav,.flex{display:flex;align-items:center;gap:9px}header,.flex{justify-content:space-between}
+.logo{font:italic 1000 28px Impact,'Arial Black',sans-serif;letter-spacing:-1.7px;transform:skew(-5deg);padding:0;background:none}.logo span{color:#ef2335}
+svg{width:21px;height:21px;vertical-align:middle;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.icon{background:none;padding:6px}select{font-size:13px;max-width:115px}input{width:100%;margin-top:14px;border-radius:10px;cursor:text}
+#tabs,.rail{display:flex;overflow:auto;scrollbar-width:none;gap:10px;scroll-snap-type:x proximity}#tabs{margin:18px 0 14px}#tabs button{white-space:nowrap;font-size:13px;font-weight:700}#tabs .active,.red{background:var(--red);color:white}
+#hero{background:var(--panel);border-radius:17px;overflow:hidden;position:relative;isolation:isolate;display:flex;align-items:center;gap:5%;padding:clamp(15px,4vw,42px);min-height:216px}
+#hero:empty{display:none}.blur{position:absolute;inset:-15%;width:130%;height:130%;object-fit:cover;filter:blur(24px) brightness(.36);z-index:-2}#hero:before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#13131aca,transparent);z-index:-1}
+#hero .art{width:40%;max-width:225px;flex:none;box-shadow:0 12px 25px #0008;transform:rotate(-3deg)}
+#hero h1{font-size:clamp(20px,4.2vw,46px);line-height:1.06;margin:9px 0;letter-spacing:-.035em;overflow-wrap:anywhere}#hero p{margin:7px 0 16px;font-size:14px}.label{font:bold 11px system-ui;letter-spacing:1.4px;color:#ffc1c6}
+.red{font-weight:800;border-radius:9px;font-size:14px}h2{font-size:18px;letter-spacing:-.5px;margin:0;overflow-wrap:anywhere}.head{margin:24px 0 12px;align-items:center}.head button{font-size:12px;color:var(--muted);padding:5px;white-space:nowrap;background:none}
+.card{padding:0;background:none;border-radius:9px;display:block;text-align:left;min-width:0;align-self:start;scroll-snap-align:start;flex:0 0 clamp(132px,36vw,177px)}
+.art{display:block;aspect-ratio:400/615;background:linear-gradient(140deg,#382138,#222637);border-radius:9px;position:relative;overflow:hidden;isolation:isolate}
+.art img{width:100%;height:100%;object-fit:contain;display:block;position:absolute;inset:0;z-index:1;background:#16161b}.fallback{position:absolute;inset:12%;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font-size:16px;font-weight:900;overflow-wrap:anywhere}.badge{position:absolute;bottom:6px;left:6px;background:#0c0c12e6;border-radius:5px;font-weight:800;padding:4px 7px;font-size:11px;z-index:2}
+.card strong,.card small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin-top:7px;font-size:13px}.card small,small,p{color:var(--muted);font-size:12px}.card small{margin-top:3px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,43%),1fr));gap:20px 12px}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:4;background:#18181ff7;backdrop-filter:blur(12px);border-top:1px solid #ffffff12;padding:6px 0 calc(7px + env(safe-area-inset-bottom))}footer nav{max-width:640px;margin:auto;justify-content:space-around}footer button{background:none;font-size:12px;color:var(--muted);padding:4px 14px}footer svg{display:block;margin:0 auto 4px}footer .active{color:#ff4252}
+dialog{background:var(--panel);border:0;border-radius:16px;color:inherit;width:min(94%,420px)}dialog::backdrop{background:#000b}#sorter button{display:block;text-align:left;width:100%;margin:5px 0;background:#ffffff0b}#sorter .active{color:#ff6977}
+#reader{max-width:none;max-height:none;width:100%;height:100%;padding:9px;border-radius:0}#reader[open]{display:flex;flex-direction:column;gap:8px}iframe{flex:1;width:100%;border:0}#reader button,#reader a{background:#31313c;font-size:14px}#reader #next{background:var(--red)}#reader strong{font-size:14px}#more{display:block;margin:25px auto}
+@media(max-width:380px){body{padding-inline:10px}.logo{font-size:23px}#hero .red{padding:9px;font-size:13px}}
 
-<section id="reader" hidden>
-  <div id="stage"><img id="page" alt="" draggable="false"></div>
-  <div class="bar top">
-    <button id="back" aria-label="Voltar">‹</button>
-    <b id="rtitle"></b>
-    <button class="warmbtn" aria-label="Modo leitura"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <button id="share" aria-label="Compartilhar">↗</button>
-  </div>
-  <div class="bar bottom">
-    <input id="slider" type="range" min="1" value="1" aria-label="Página">
-    <span id="count"></span>
-    <button id="finish">✓ Finalizar HQ</button>
-  </div>
-</section>
+#drawer{margin:0;width:min(90vw,395px);height:100dvh;max-height:100%;max-width:100%;border-radius:0 18px 18px 0;padding:0 16px 35px;background:#121218;overscroll-behavior:contain}
+#drawer[open]{animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(-100%)}}
+body:has(dialog[open]){overflow:hidden}
+#drawer .top{position:sticky;top:0;background:#121218;padding:20px 0 14px;z-index:3}
+#drawer .row,#drawer summary{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;cursor:pointer;padding:13px 7px;width:100%;border-radius:6px;border-bottom:1px solid #ffffff0d;background:transparent;font-size:14px}
+#drawer summary:before{content:'›';font-size:20px;color:#ff4050}#drawer details[open]>summary:before{transform:rotate(90deg)}
+#drawer summary span{flex:1}#drawer details>div{padding-left:10px;border-left:1px solid #373743}
+#drawer .row:hover,#drawer summary:hover{background:#282833}
+#drawer .row small{white-space:nowrap}#drawer h3{font-size:12px;color:#aaaabc;text-transform:uppercase;letter-spacing:1px;margin:18px 0 6px}
+#drawer form{display:flex;align-items:center;margin-top:12px;gap:6px}#drawer input{margin:0;min-width:0}#drawer .row span{overflow-wrap:anywhere}
+#tabs button{max-width:180px;overflow:hidden;text-overflow:ellipsis;flex:none}
+.finished .art img{filter:grayscale(.75);opacity:.58}.finished .art{background:white}.finished .art:after{content:'✓ Lida';position:absolute;top:8px;right:7px;background:#fff;color:#17171d;z-index:3;padding:5px 9px;border-radius:99px;font-size:12px;font-weight:800}
+#reader #mark{background:#d91e34;font-weight:700}#reader #mark.done{background:#e7f8ec;color:#174f2d}#reader #next{background:#31313c}
+#reader .controls{gap:5px}#reader .controls button{font-size:clamp(11px,3.5vw,14px);padding:11px 9px}
+#notice{background:#43321d;padding:8px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
 
-<div id="warm"></div>
-<dialog id="sheet"></dialog>
-<div id="busy" hidden><div><i></i><p id="busytext"></p></div></div>
-<div id="toast" hidden></div>
-</body>
-</html>
+#after{flex:1;min-height:0;overflow:auto;padding:10px 4px}
+#after h2{font-size:clamp(20px,4vw,28px);margin:8px 0}
+#after .rail{gap:12px;margin:18px 0}
+#after .card{flex-basis:clamp(100px,28vw,172px)}
+#after .card:first-child .art{outline:2px solid #ff4050;outline-offset:-2px}
+#after .flex{flex-wrap:wrap}#reader #startNext{background:#e62032}#after p{font-size:14px}
+#after .label{display:block;margin-top:10px}
+#frame[hidden],#after[hidden]{display:none}
+.seqlabel{margin:22px 0 8px;color:#ff8994;font-weight:800;letter-spacing:1px;font-size:11px;text-transform:uppercase}
+.seqlabel+.head{margin-top:4px}
+
+.finished .art:after{background:#ffcf21;color:#111;top:50%;right:50%;transform:translate(50%,-50%);white-space:nowrap}
+.finished .art{background:#777}.finished .art img{filter:grayscale(1) brightness(.75);opacity:.55}
+#reader #finishNext{background:#ffcd20;border-radius:10px;color:#151511;font-weight:800;min-height:42px}
+#reader #finishNext[hidden]{display:none}
+.art.seed img{object-fit:cover}.art.seed{aspect-ratio:200/190}
+#hero .art.seed{aspect-ratio:200/190}
+#hero .art.seed img{object-fit:contain}
+@media(max-width:650px){.rail .card{flex:0 0 calc((100% - 20px)/3)}.rail .card strong{font-size:12px}.rail .fallback{font-size:12px}}.rail .art{aspect-ratio:200/190}.rail .art img{object-fit:cover;object-position:top}</style>
+<header><button class="logo" onclick="home()">GIBI<span>TECA</span></button><nav><button class="icon" id="find" aria-label="Pesquisar"></button><select id="profile" aria-label="Perfil"><option>Carlos</option><option>Perfil 2</option></select></nav></header>
+<p id="notice" hidden>Seu navegador bloqueou o armazenamento. O histórico só ficará disponível nesta sessão.</p>
+<dialog id="drawer" aria-label="Explorar acervo"><div class="top"><div class="flex"><h2 id="heading">Explorar</h2><button id="dismiss" aria-label="Fechar">✕</button></div>
+<form id="searchForm"><input type="search" id="q" aria-label="Pesquisar todo o acervo" placeholder="Personagem, saga ou edição" maxlength="90" autocomplete="off"><button class="red" id="go" aria-label="Pesquisar"></button></form></div><div id="choices"></div></dialog>
+<nav id="tabs"></nav><section id="hero"></section><main id="shelves"></main>
+<footer><nav id="bottom"></nav></footer>
+<dialog id="sorter"></dialog>
+<dialog id="reader"><nav class="flex"><button id="back">← Estante</button><a id="external" target="_blank" rel="noopener noreferrer">Abrir no Drive ↗</a></nav><strong id="title"></strong><iframe id="frame" title="Leitura no Drive" allowfullscreen></iframe><section id="after" hidden aria-live="polite"></section><button id="finishNext">✓ Finalizar e abrir o próximo</button><nav class="flex controls"><button id="prev">← Anterior</button><button id="mark">✓ Marcar como lida</button><button id="next">Próxima →</button></nav></dialog>
+<script id="catalog" type="application/json">[]</script>
+<dialog id="importer" aria-label="Carregar biblioteca"><h2>Abra sua Gibiteca</h2><p>Escolha Acervo-Privado.json neste dispositivo. O catálogo fica salvo neste navegador. Os quadrinhos abrem no Google Drive.</p><input id="file" type="file" accept=".json,application/json"><p id="err"></p></dialog>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const imp=document.getElementById('importer'),input=document.getElementById('file'),err=document.getElementById('err');
+function validate(v){
+ if(!Array.isArray(v?.data)||!v.data.length||!v.covers||typeof v.covers!=='object')throw Error();
+ for(const [path,a] of v.data)if(typeof path!=='string'||!Array.isArray(a)||!a.length||a.some(([k,n,t])=>!/^[a-zA-Z0-9_-]{10,100}$/.test(k)||typeof n!=='string'||typeof t!=='string'))throw Error();
+ for(const img of Object.values(v.covers))if(!/^data:image\/webp;base64,[A-Za-z0-9+\/=]+$/.test(img))throw Error();
+ return v
+}
+let storeKey='gibiteca-catalogo-local-v1';
+input.onchange=async()=>{try{let f=input.files[0];if(!f||f.size>4000000)throw Error();let raw=await f.text(),v=validate(JSON.parse(raw));try{localStorage.setItem(storeKey,raw)}catch{}imp.close();start(v)}catch{err.textContent='Selecione o arquivo Acervo-Privado.json da Gibiteca.'}};
+imp.oncancel=e=>e.preventDefault();
+try{start(validate(JSON.parse(localStorage.getItem(storeKey))))}catch{imp.showModal()}
+function start(source){
+const $=id=>document.getElementById(id),data=source.data,norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const icon=path=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+$('find').innerHTML=icon('M20 20l-5-5 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0');
+const roots=['Marvel Individual','Marvel Drive'],orders=['Ordem de leitura','Título A–Z','Título Z–A','Não lidas primeiro','Mais recentes','Mais antigas'];
+let term='',branch='',folderMode=false;
+const volatile=new Map();
+let topic='Todos',view=0,limit=36,pref={},cur,series=-1;
+function el(parent,tag,text,cls,click){let e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;if(click)e.onclick=click;parent.append(e);return e}
+const all=[],byId=new Map(),groups=data.map(([p,a],g)=>{
+const path=p.split(' / ').slice(1),label=path.join(' · '),folder=norm(label);
+return a.map(([id,n,t],i)=>{let name=n.replace(/\.(pdf|cbr|cbz|rar|zip)$/i,'').trim(),book={id,g,i,name,label,folder,t,text:norm(label+' '+name)};all.push(book);byId.set(id,book);return book})});
+const pdf=all.filter(b=>b.t==='pdf'),matches=(b,t)=>t==='Todos'||t==='Marvel'||(' '+b.text+' ').includes(' '+norm(t)+' ');
+const picks=['homem aranha cidade em guerra','viuva negra 2019','homem aranha homem aranha 2022','vingadores','x men','thor','wolverine','deadpool','hulk','venom','homem de ferro','feiticeira escarlate'];
+const featured=picks.map(s=>groups.find(a=>a[0].folder.startsWith(s)&&a[0].t==='pdf'&&a.length>=2)).filter(Boolean);
+const key=()=>'gibi-capas-1-'+$('profile').value;
+function load(){
+try{pref=JSON.parse(localStorage.getItem(key()))||{}}catch{pref={}}
+pref=volatile.get(key())||pref;pref.done??={};pref.reading??={};pref.order??=0;pref.queries??=[];home()}
+function save(){volatile.set(key(),pref);try{localStorage.setItem(key(),JSON.stringify(pref))}catch{$('notice').hidden=false}}
+function reset(){limit=36;series=-1;term='';branch='';topic='Todos';window.scrollTo(0,0)}
+window.home=home;function home(){reset();view=0;render();$('tabs').scrollLeft=0}
+$('profile').onchange=load;
+const tree={kids:new Map(),n:0},titles=new Map();
+data.forEach(([path,items],g)=>{let node=tree;
+ for(let p of path.split(' / ')){if(!node.kids.has(p))node.kids.set(p,{kids:new Map(),n:0});node=node.kids.get(p);node.n+=items.length}
+ node.g=g;let t=groups[g][0].label.split(' · ')[0];titles.set(t,(titles.get(t)||0)+items.length)
+});
+const has=(b,q)=>q.split(' ').every(w=>b.text.includes(w));
+function selectPath(path,exact=-1){$('drawer').close();reset();view=0;branch=path;series=exact;topic=roots.find(r=>r.toUpperCase()===path)||path.split(' / ').slice(1).join(' · ');render()}
+function choose(raw){
+ let text=raw.trim(),n=norm(text);if(!n)return;
+ let hit=pref.queries.find(x=>norm(x.text)===n);
+ pref.queries=[{text,count:(hit?.count||0)+1,time:Date.now()},...pref.queries.filter(x=>x!==hit)].slice(0,80);save();
+ if($('drawer').open)$('drawer').close();reset();term=text;view=0;render()
+}
+function tabs(){let bar=$('tabs');bar.replaceChildren();
+ for(let r of roots)el(bar,'button',r,branch===r.toUpperCase()?'active':'',()=>selectPath(r.toUpperCase()));
+ for(let t of [...pref.queries].sort((a,b)=>b.count-a.count||b.time-a.time).slice(0,3))el(bar,'button',t.text,norm(term)===norm(t.text)?'active':'',()=>choose(t.text))
+}
+function row(p,t,n,fn){let b=el(p,'button','','row',fn);el(b,'span',t);el(b,'small',n);return b}
+function drawTree(parent,node,path){
+ for(let [name,item] of node.kids){
+ let full=path?path+' / '+name:name;
+ if(!item.kids.size){row(parent,name,String(item.n),()=>selectPath(full,item.g));continue}
+ let d=el(parent,'details'),summary=el(d,'summary');el(summary,'span',name);el(summary,'small',String(item.n));
+ d.ontoggle=()=>{if(!d.open||d.children.length>1)return;
+ let inner=el(d,'div');row(inner,'Ver todas as capas',String(item.n),()=>selectPath(full));
+ if(item.g!==undefined)row(inner,'Nesta pasta',String(groups[item.g].length),()=>selectPath(full,item.g));
+ drawTree(inner,item,full)}
+ }}
+function suggestions(){
+ let p=$('choices'),q=norm($('q').value);p.replaceChildren();
+ if(q){let n=all.filter(b=>has(b,q)).length;row(p,'Buscar “'+$('q').value.trim()+'”',n+' HQs',()=>choose($('q').value));
+ let suggestions=[...titles].filter(([t])=>norm(t).includes(q)).slice(0,10);
+ for(let [t,count] of suggestions)row(p,t,count+' na pasta',()=>choose(t));
+ let found=groups.filter(a=>has({text:a[0].folder},q)).slice(0,24);
+ if(found.length)el(p,'h3','Coleções');
+ for(let a of found)row(p,a[0].label,String(a.length),()=>{let v=$('q').value;choose(v);selectPath(data[a[0].g][0],a[0].g)});return}
+ if(pref.queries.length){let h=el(p,'div','','flex');el(h,'h3','Buscas recentes');el(h,'button','Limpar','icon',()=>{pref.queries=[];save();tabs();suggestions()});
+ for(let x of pref.queries.slice(0,6))row(p,x.text,'↗',()=>choose(x.text))}
+ if(!folderMode){el(p,'h3','Escolha um título');let sel=el(p,'select');sel.style.maxWidth='100%';sel.style.width='100%';sel.setAttribute('aria-label','Personagem ou saga');el(sel,'option','Escolha um personagem ou saga').value='';
+ for(let [t] of [...titles].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')))el(sel,'option',t).value=t;sel.onchange=()=>{if(sel.value)choose(sel.value)}}
+ el(p,'h3','Pastas');drawTree(p,tree,'');row(p,'Remover catálogo deste navegador','',()=>{localStorage.removeItem(storeKey);location.reload()})
+}
+function explore(folders){folderMode=folders;$('heading').textContent=folders?'Pastas':'Pesquisar';$('q').value='';suggestions();$('drawer').showModal();$('drawer').scrollTop=0;if(!folders)$('q').focus()}
+$('go').innerHTML=$('find').innerHTML;$('find').onclick=()=>explore(false);
+$('q').oninput=suggestions;$('searchForm').onsubmit=e=>{e.preventDefault();choose($('q').value)};
+$('dismiss').onclick=()=>$('drawer').close();$('drawer').onclick=e=>{if(e.target===$('drawer')&&e.clientX>$('drawer').getBoundingClientRect().right)$('drawer').close()};
+
+const embedded=source.covers;
+function art(parent,b,big=false,eager=false){
+let box=el(parent,'span','','art'),fb=el(box,'span',b.label,'fallback'),im=el(box,'img');im.alt='Capa de '+b.name;im.referrerPolicy='no-referrer';im.loading=big||eager?'eager':'lazy';im.decoding='async';
+
+let sources=[];
+if(embedded[b.id]){box.classList.toggle('seed',true);sources.push(embedded[b.id])}
+
+sources.push('https://drive.google.com/thumbnail?id='+b.id+'&sz=w320','https://lh3.googleusercontent.com/d/'+b.id+'=w400','https://drive.google.com/thumbnail?id='+b.id+'&sz=w400','https://drive.google.com/thumbnail?id='+b.id+'&sz=w220');
+let attempt=0;
+function fetchCover(){im.src=sources[attempt++]}
+im.onerror=()=>{if(attempt<sources.length){fetchCover();return}im.remove();el(fb,'small','Abrir edição ↗')};
+im.onload=()=>{if(im.naturalWidth<65){im.onerror();return}if(big&&parent.isConnected){let bg=el(parent,'img','','blur');bg.alt='';bg.src=im.src}};fetchCover();
+if(b.t!=='pdf')fb.textContent=b.label+' • '+b.t.toUpperCase();if(!big)el(box,'span','#'+String(b.i+1).padStart(2,'0'),'badge');return box}
+function card(parent,b,eager=false){let btn=el(parent,'button','',pref.done[b.id]?'card finished':'card',()=>openBook(b));art(btn,b,false,eager);el(btn,'strong',b.name);el(btn,'small',b.label)}
+function hero(b){if(!b)return;let h=$('hero');h.classList.toggle('finished',!!pref.done[b.id]);art(h,b,true);let txt=el(h,'div');el(txt,'span',pref.reading[b.id]?'CONTINUE LENDO':'EM DESTAQUE','label');el(txt,'h1',b.label);el(txt,'p',b.name);el(txt,'button',pref.reading[b.id]?'▶ Continuar':'▶ Ler agora','red',()=>openBook(b))}
+function head(label,more,fn){let h=el($('shelves'),'div','','flex head');el(h,'h2',label);el(h,'button',more,'',fn)}
+function rail(title,books,g){if(!books.length)return;head(title,'Ver '+books.length+' ›',()=>{reset();series=g;render()});let row=el($('shelves'),'div','','rail');books.slice(0,3).forEach(b=>card(row,b,true))}
+
+function following(b){return groups[b.g].slice(b.i+1)}
+function returnPage(){$('after').hidden=true;$('after').replaceChildren();$('frame').hidden=false}
+function completePanel(b){
+ let panel=$('after');panel.replaceChildren();$('frame').hidden=true;panel.hidden=false;panel.scrollTop=0;
+ let chapters=following(b),first=chapters.find(x=>!pref.done[x.id]);
+ el(panel,'span','✓ LEITURA CONCLUÍDA','label');
+ el(panel,'h2',chapters.length?'Próximas da série':'Última edição desta coleção');
+ el(panel,'p',b.label+' · '+(b.i+1)+' de '+groups[b.g].length);
+ if(chapters.length){
+ let list=el(panel,'div','','rail');chapters.slice(0,12).forEach(x=>card(list,x));
+ if(!first)el(panel,'p','Você já leu todas as edições seguintes.')
+ }else{
+ let pending=groups[b.g].filter(x=>!pref.done[x.id]);
+ if(pending.length){el(panel,'p','Ficaram edições anteriores para ler.');let list=el(panel,'div','','rail');pending.slice(0,12).forEach(x=>card(list,x))}
+ else el(panel,'p','Você concluiu todas as edições desta pasta.')
+ }
+ let actions=el(panel,'div','','flex');
+ if(first){let start=el(actions,'button','▶ '+(pref.reading[first.id]?'Continuar':'Ler')+' · '+first.name,'red',()=>openBook(first));start.id='startNext'}
+ el(actions,'button','Ver série inteira','',()=>{reset();view=0;series=b.g;$('reader').close()});
+ el(actions,'button','Voltar à leitura','',returnPage)
+}
+function nextHome(){
+ let seen=new Set(),count=0;
+ for(let id of Object.keys(pref.done).reverse().sort((x,y)=>pref.done[y]-pref.done[x])){
+ let b=byId.get(id);if(!b||seen.has(b.g))continue;seen.add(b.g);
+ let next=following(b).filter(x=>!pref.done[x.id]);if(!next.length)continue;
+ el($('shelves'),'div','Próximas da série · após '+b.name,'seqlabel');
+ rail(b.label,next,b.g);if(++count===3)break
+ }}
+function openBook(b){returnPage();cur=b;if(!pref.done[b.id])pref.reading[b.id]=Date.now();save();let a=groups[b.g],u='https://drive.google.com/file/d/'+b.id;
+$('title').textContent=b.label+' • '+b.name+' ('+(b.i+1)+'/'+a.length+')'+(b.t==='pdf'?'':' • Arquivo compactado. Pode exigir um leitor externo.');
+$('frame').src=u+'/preview';$('external').href=u+'/view';$('prev').disabled=!b.i;$('next').disabled=b.i+1>=a.length;syncMark();if(!$('reader').open)$('reader').showModal()}
+$('finishNext').onclick=()=>{let next=groups[cur.g][cur.i+1];if(!next)return;pref.done[cur.id]=Date.now();delete pref.reading[cur.id];save();openBook(next)};
+function syncMark(){$('finishNext').hidden=!!pref.done[cur.id]||!groups[cur.g][cur.i+1];let done=!!pref.done[cur.id];$('mark').textContent=done?'✓ Lida · Desfazer':'✓ Marcar como lida';$('mark').classList.toggle('done',done);$('mark').setAttribute('aria-pressed',String(done))}
+$('mark').onclick=()=>{let id=cur.id;if(pref.done[id]){delete pref.done[id];pref.reading[id]=Date.now()}else{pref.done[id]=Date.now();delete pref.reading[id]}save();syncMark();if(pref.done[id])completePanel(cur);else returnPage()};
+$('back').onclick=()=>$('reader').close();$('reader').onclose=()=>{$('frame').src='about:blank';render()};
+$('prev').onclick=()=>openBook(groups[cur.g][cur.i-1]);$('next').onclick=()=>openBook(groups[cur.g][cur.i+1]);
+
+function sortMenu(){let s=$('sorter');s.replaceChildren();el(s,'h2','Ordem das capas');orders.slice(0,view||series===-2?6:4).forEach((name,i)=>el(s,'button',(i===pref.order?'✓ ':'')+name,i===pref.order?'active':'',()=>{pref.order=i;save();s.close();render()}));el(s,'p','A ordem de leitura segue os números dos arquivos em cada coleção.');el(s,'button','Fechar','',()=>s.close());s.showModal()}
+const paths=['M3 10l9-7 9 7v11h-6v-7H9v7H3Z','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6','M3 6h18M3 12h18M3 18h18'];
+['Início','Lendo','Lidas','Pastas'].forEach((n,i)=>{let btn=el($('bottom'),'button','','',()=>{if(i===3)return explore(true);reset();topic="Todos";view=i;render()});btn.innerHTML=icon(paths[i])+n});
+function render(){
+let root=$('shelves'),q=norm(term);root.replaceChildren();$('hero').replaceChildren();tabs();
+[...$('bottom').children].forEach((b,i)=>b.classList.toggle('active',view===i));
+let ongoing=Object.keys(pref.reading).map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>pref.reading[b.id]-pref.reading[a.id]);
+if(!view&&!q&&!branch&&topic==='Todos'&&series===-1){
+hero(ongoing[0]||featured.flat().find(b=>!pref.done[b.id])||featured[0]?.[0]);nextHome();if(ongoing.length)rail('Continue lendo',ongoing,-2);
+for(let a of featured)rail(a[0].label,a.filter(b=>b.t==='pdf'),a[0].g);
+el(root,'button','Ver todos os PDFs da Marvel','red',()=>{topic='Marvel';render();window.scrollTo(0,0)});return}
+let books=series>=0?[...groups[series]]:view===1||series===-2?ongoing:view===2?all.filter(b=>pref.done[b.id]):branch?all.filter(b=>data[b.g][0]===branch||data[b.g][0].startsWith(branch+' / ')):q?all.filter(b=>has(b,q)):[...pdf];
+let stamp=b=>pref.done[b.id]||pref.reading[b.id]||0;
+if(pref.order>=4&&(view||series===-2))books.sort((a,b)=>(pref.order===4?-1:1)*(stamp(a)-stamp(b)));
+
+if(pref.order===1||pref.order===2)books.sort((a,b)=>(pref.order===1?1:-1)*a.name.localeCompare(b.name,'pt-BR',{numeric:true}));
+if(pref.order===3)books.sort((a,b)=>Number(!!pref.done[a.id])-Number(!!pref.done[b.id]));
+let title=series>=0?groups[series][0].label:view===1||series===-2?'Lendo':view===2?'Lidas':term?'“'+term+'”':topic;
+if(series!==-1||term||branch)el(root,'button','← Voltar','',home);
+head(title+' · '+books.length,'Ordem ↕',sortMenu);
+if(!books.length)el(root,'p',q?'Nenhuma HQ encontrada.':view===2?'Conclua uma HQ para vê-la aqui.':'Abra uma HQ para continuar a leitura aqui.');
+let grid=el(root,'div','','grid');let shown=0;function fill(){books.slice(shown,limit).forEach(b=>card(grid,b));shown=limit;if(limit<books.length){let more=el(root,'button','Mostrar mais capas','',()=>{more.remove();limit+=36;fill()});more.id='more'}}fill()
+}
+load()
+}
+</script></html>
+
