@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Gibiteca</title>
+<meta name="theme-color" content="#0d0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+  <script type="module" crossorigin src="./index-dz_e6o84.js"></script>
+  <link rel="stylesheet" crossorigin href="./index-CRqhKz3T.css">
+</head>
+<body>
+<header>
+  <h1>GIBI<span>TECA</span></h1>
+  <label class="add" for="file">＋ Adicionar</label>
+  <input id="file" type="file" multiple hidden>
+</header>
+<nav id="tabs">
+  <button data-tab="all" class="on">Todas</button>
+  <button data-tab="reading">Lendo</button>
+  <button data-tab="done">Lidas</button>
+  <button data-tab="order">Ordem</button>
+</nav>
+<main id="lib"></main>
+
+<section id="reader" hidden>
+  <div id="stage"><img id="page" alt="" draggable="false"></div>
+  <div class="bar top">
+    <button id="back" aria-label="Voltar">‹</button>
+    <b id="rtitle"></b>
+    <button id="share" aria-label="Compartilhar">↗</button>
+  </div>
+  <div class="bar bottom">
+    <input id="slider" type="range" min="1" value="1" aria-label="Página">
+    <span id="count"></span>
+    <button id="finish">✓ Finalizar HQ</button>
+  </div>
+</section>
+
+<dialog id="sheet"></dialog>
+<div id="busy" hidden><div><i></i><p id="busytext"></p></div></div>
+<div id="toast" hidden></div>
+</body>
+</html>
